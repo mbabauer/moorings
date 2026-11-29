@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Hardened Runtime is enabled via the ENABLE_HARDENED_RUNTIME build setting,
+	  not via entitlement keys here. No Hardened Runtime exceptions (JIT,
+	  unsigned executable memory, library validation, DYLD env vars) are
+	  currently required.
+
+	  App Sandbox is intentionally NOT enabled and no
+	  com.apple.security.app-sandbox key is present. Sandboxing breaks the
+	  Accessibility API (AXUIElement window control) with no user-recoverable
+	  fix — see AGENTS.md "Hard constraints — Accessibility API". Do not add
+	  the sandbox entitlement.
+	-->
+</dict>
+</plist>

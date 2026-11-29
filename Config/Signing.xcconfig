@@ -1,0 +1,11 @@
+// Shared signing settings for every target. The developer's team lives in
+// Config/Local.xcconfig (gitignored, copied from Local.xcconfig.example), so a
+// team picked in Xcode is not lost each time `xcodegen generate` rewrites the
+// project.
+//
+// Why a team matters: an ad-hoc signed build gets a new code hash on every
+// rebuild, and macOS ties the Accessibility (TCC) grant to that hash. The
+// switch in System Settings stays on, but AXIsProcessTrusted() returns false.
+// Signing with a team ties the grant to the signing identity instead.
+
+#include? "Local.xcconfig"

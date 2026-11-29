@@ -1,0 +1,120 @@
+name: Moorings
+
+# XcodeGen spec — source of truth for Moorings.xcodeproj (generated, not
+# committed; see .gitignore). Run `xcodegen generate` after any change here.
+#
+# NOTE: `com.moorings.app` is a placeholder bundle id prefix. Replace with
+# the real reverse-DNS identifier once one is registered, then re-run
+# `xcodegen generate`.
+
+options:
+  bundleIdPrefix: com.moorings
+  deploymentTarget:
+    macOS: "13.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  # A single hand-maintained "Moorings" scheme (below) replaces the
+  # per-target schemes XcodeGen would otherwise generate.
+  autogenerateSchemes: false
+  xcodeVersion: "15.0"
+
+# Signing.xcconfig optionally includes the gitignored Config/Local.xcconfig,
+# which holds each developer's DEVELOPMENT_TEAM.
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Distributed outside the Mac App Store via Developer ID; App Sandbox
+    # must never be enabled (breaks the Accessibility API). See AGENTS.md
+    # "Hard constraints — Accessibility API".
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_EMIT_LOC_STRINGS: YES
+
+targets:
+  Moorings:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: Moorings
+        excludes:
+          - "**/.gitkeep"
+    settings:
+      base:
+        PRODUCT_NAME: Moorings
+        PRODUCT_BUNDLE_IDENTIFIER: com.moorings.app
+        INFOPLIST_FILE: Moorings/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Moorings/Resources/Moorings.entitlements
+        ENABLE_PREVIEWS: YES
+
+  MooringsTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: MooringsTests
+    dependencies:
+      - target: Moorings
+    settings:
+      base:
+        PRODUCT_NAME: MooringsTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.moorings.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  MooringsUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: MooringsUITests
+    dependencies:
+      - target: Moorings
+    settings:
+      base:
+        PRODUCT_NAME: MooringsUITests
+        PRODUCT_BUNDLE_IDENTIFIER: com.moorings.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Moorings:
+    build:
+      targets:
+        Moorings: all
+        MooringsTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets:
+        - Moorings
+      targets:
+        - MooringsTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  # UI tests launch the app through a signed XCUITest runner, which macOS kills
+  # when it is built with CODE_SIGNING_ALLOWED=NO. Kept out of the default scheme
+  # so the documented unit-test command stays green; run this scheme with signing.
+  MooringsUITests:
+    build:
+      targets:
+        Moorings: all
+        MooringsUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - MooringsUITests

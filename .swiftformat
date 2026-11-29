@@ -1,0 +1,46 @@
+# SwiftFormat configuration for Moorings
+# https://github.com/nicklockwood/SwiftFormat
+# Option names follow SwiftFormat 0.55+ (kebab-case). Comments must sit on
+# their own line; SwiftFormat does not strip trailing comments from values.
+
+--swift-version 5.9
+--indent 4
+--tab-width 4
+--max-width 120
+
+# Imports: alphabetical, @testable imports last
+--import-grouping testable-last
+
+# Braces and spacing (K&R)
+--allman false
+--else-position same-line
+--guard-else same-line
+--empty-braces no-space
+# No spaces around range operators
+--no-space-operators ...,..<
+--closing-paren balanced
+
+# Remove redundant self (Swift still requires it where captures need it)
+--self remove
+
+# Put access control on members, not on the extension
+--extension-acl on-declarations
+
+# Miscellaneous
+--trim-whitespace always
+--linebreaks lf
+--semicolons never
+# Trailing commas in multi-line collections; SwiftLint's trailing_comma
+# rule is set to mandatory_comma to match
+--trailing-commas always
+# Remove redundant type annotations for locals only
+--redundant-type infer-locals-only
+# Remove unused closure arguments only
+--strip-unused-args closure-only
+
+# Exclusions
+--exclude DerivedData,.build,.swiftpm,Pods,Carthage,Moorings.xcodeproj
+
+# Keep the opening brace on the same line as a multi-line guard/if condition;
+# SwiftLint's opening_brace rule requires it
+--disable wrapMultilineStatementBraces

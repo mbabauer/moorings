@@ -18,6 +18,7 @@ enum AppPreferenceKey {
     static let pollingEnabled = "pollingEnabled"
     static let pollingFrequencyHz = "pollingFrequencyHz"
     static let launchAtLoginEnabled = "launchAtLoginEnabled"
+    static let restoreOnLaunchEnabled = "restoreOnLaunchEnabled"
     static let onboardingComplete = "onboardingComplete"
 }
 
@@ -76,6 +77,14 @@ struct AppPreferences {
     var launchAtLoginEnabled: Bool {
         get { defaults.object(forKey: AppPreferenceKey.launchAtLoginEnabled) as? Bool ?? false }
         set { defaults.set(newValue, forKey: AppPreferenceKey.launchAtLoginEnabled) }
+    }
+
+    /// Whether Moorings restores the saved layout when it starts. Defaults to
+    /// on, the behavior before the setting existed. Display-change restores
+    /// and "Restore Windows Now" ignore it.
+    var restoreOnLaunchEnabled: Bool {
+        get { defaults.object(forKey: AppPreferenceKey.restoreOnLaunchEnabled) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: AppPreferenceKey.restoreOnLaunchEnabled) }
     }
 
     var onboardingComplete: Bool {

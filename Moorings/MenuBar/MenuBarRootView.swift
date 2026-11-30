@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The menu-bar menu: Accessibility status, setup mode, restore, and quit.
+/// The menu-bar menu: Accessibility status, setup mode, restore, options, and quit.
 /// State and actions live in `MenuBarViewModel`.
 struct MenuBarRootView: View {
     @ObservedObject var model: MenuBarViewModel
@@ -32,6 +32,11 @@ struct MenuBarRootView: View {
         }
 
         Divider()
+
+        Button("Options…") {
+            model.openOptions()
+        }
+        .keyboardShortcut(",")
 
         Button("Quit Moorings") {
             model.quit()

@@ -189,6 +189,28 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertFalse(prefs.launchAtLoginEnabled)
     }
 
+    // MARK: - RestoreOnLaunchEnabled Tests
+
+    func test_restoreOnLaunchEnabled_defaultTrue() {
+        let prefs = AppPreferences(defaults: testDefaults)
+        XCTAssertTrue(prefs.restoreOnLaunchEnabled)
+    }
+
+    func test_restoreOnLaunchEnabled_getSetRoundTrip() {
+        var prefs = AppPreferences(defaults: testDefaults)
+
+        prefs.restoreOnLaunchEnabled = false
+        XCTAssertFalse(prefs.restoreOnLaunchEnabled)
+
+        prefs.restoreOnLaunchEnabled = true
+        XCTAssertTrue(prefs.restoreOnLaunchEnabled)
+    }
+
+    func test_restoreOnLaunchEnabled_readsValueWrittenUnderItsKey() {
+        testDefaults.set(false, forKey: AppPreferenceKey.restoreOnLaunchEnabled)
+        XCTAssertFalse(AppPreferences(defaults: testDefaults).restoreOnLaunchEnabled)
+    }
+
     // MARK: - OnboardingComplete Tests
 
     func test_onboardingComplete_defaultFalse() {

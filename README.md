@@ -18,8 +18,9 @@ Done:
 
 - Per-display-configuration window layout profiles
 - Setup mode: a border and lock badge on every visible window; entering setup puts locked windows back in their saved spots, and leaving it saves each locked window's display, position and size to the profile for the current display configuration
-- Restore: saved window positions are reapplied when the display configuration changes, at launch, and on demand
-- Menu-bar actions: Accessibility status and grant, Enter/Exit Setup Mode, Restore Windows Now, Quit
+- Restore: saved window positions are reapplied when the display configuration changes, at launch (can be turned off in Options), and on demand
+- Menu-bar actions: Accessibility status and grant, Enter/Exit Setup Mode, Restore Windows Now, Options, Quit
+- Options window (menu-bar "Options…", ⌘,): Restore windows when Moorings starts
 
 Planned:
 
@@ -30,7 +31,7 @@ Planned:
 
 ### MVP flow
 
-Choose "Open Accessibility Settings…" from the menu and grant access. Choose "Enter Setup Mode", click a badge to lock each window you want remembered, then choose "Exit Setup Mode (Save)". Saved windows are restored on display changes and at launch; "Restore Windows Now" does it on demand.
+Choose "Open Accessibility Settings…" from the menu and grant access. Choose "Enter Setup Mode", click a badge to lock each window you want remembered, then choose "Exit Setup Mode (Save)". Saved windows are restored on display changes and at launch; "Restore Windows Now" does it on demand. To skip the launch restore, turn off "Restore windows when Moorings starts" in Options.
 
 ### Privacy
 

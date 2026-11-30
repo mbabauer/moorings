@@ -66,8 +66,10 @@ enum MenuBarText {
     private let displayMonitor: DisplayChangeObserving
     private let scheduler: MainThreadScheduling
     private let restoresAutomatically: Bool
+    private let restoresOnLaunch: () -> Bool
     private let permissionPollInterval: TimeInterval
     private let openAccessibilitySettings: () -> Void
+    private let showOptions: () -> Void
     private let terminate: () -> Void
     private var pollHandle: SchedulerCancellable?
     private var hasStarted = false
@@ -79,8 +81,10 @@ enum MenuBarText {
         displayMonitor: DisplayChangeObserving,
         scheduler: MainThreadScheduling,
         restoresAutomatically: Bool,
+        restoresOnLaunch: @escaping () -> Bool = { true },
         permissionPollInterval: TimeInterval = 2,
         openAccessibilitySettings: @escaping () -> Void,
+        openOptions: @escaping () -> Void = {},
         terminate: @escaping () -> Void
     ) {
         self.permissionMonitor = permissionMonitor
@@ -89,8 +93,10 @@ enum MenuBarText {
         self.displayMonitor = displayMonitor
         self.scheduler = scheduler
         self.restoresAutomatically = restoresAutomatically
+        self.restoresOnLaunch = restoresOnLaunch
         self.permissionPollInterval = permissionPollInterval
         self.openAccessibilitySettings = openAccessibilitySettings
+        showOptions = openOptions
         self.terminate = terminate
         isSetupActive = setupSession.isActive
         accessibilityStatus = permissionMonitor.status
@@ -112,7 +118,7 @@ enum MenuBarText {
                 self.restorer.restore(for: signature)
             }
         }
-        if restoresAutomatically, canUseAccessibility {
+        if restoresAutomatically, restoresOnLaunch(), canUseAccessibility {
             restorer.restoreNow()
         }
         schedulePoll()
@@ -150,6 +156,10 @@ enum MenuBarText {
         statusMessage = message(for: restorer.restoreNow())
     }
 
+    func openOptions() {
+        showOptions()
+    }
+
     func quit() {
         terminate()
     }
@@ -173,11 +183,13 @@ enum MenuBarText {
     }
 
     /// AX trust can be granted while the app runs and no notification
-    /// announces it, so poll to unlock the menu and apply the launch restore.
+    /// announces it, so poll to unlock the menu and restore once access arrives
+    /// (when the launch restore is enabled). This runs on every grant, so access
+    /// revoked and granted again mid-session restores again too.
     private func pollTick() {
         let wasPermitted = canUseAccessibility
         publish(permissionMonitor.refreshStatus())
-        if !wasPermitted, canUseAccessibility, restoresAutomatically {
+        if !wasPermitted, canUseAccessibility, restoresAutomatically, restoresOnLaunch() {
             statusMessage = message(for: restorer.restoreNow())
         }
         schedulePoll()

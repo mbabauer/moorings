@@ -16,6 +16,7 @@ enum AppComposition {
         let displayReader = CGDisplayConfigurationReader()
         let boundsReader = CGDisplayBoundsReader()
         let enumerator = makeEnumerator(permissionMonitor: permissionMonitor)
+        let optionsWindow = OptionsWindowController()
         let session = SetupSession(
             store: store,
             displayReader: displayReader,
@@ -32,8 +33,8 @@ enum AppComposition {
             runningApplications: WorkspaceRunningApplicationProvider(),
             applier: AXWindowFrameApplier(permissionMonitor: permissionMonitor),
             isSetupActive: { [weak session] in session?.isActive ?? false },
-            // Automatic restore is gated by MenuBarViewModel (off in the test host);
-            // there is no user preference for it yet.
+            // Automatic restore is gated by MenuBarViewModel: off in the test host,
+            // and the launch restore also follows the user's Options setting.
             isEnabled: true
         )
         return MenuBarViewModel(
@@ -43,11 +44,14 @@ enum AppComposition {
             displayMonitor: DisplayChangeMonitor(),
             scheduler: MainQueueScheduler(),
             restoresAutomatically: restoresAutomatically,
+            // Read at the moment of restoring, so a change in Options applies at once.
+            restoresOnLaunch: { AppPreferences().restoreOnLaunchEnabled },
             openAccessibilitySettings: {
                 if let url = accessibilitySettingsURL {
                     NSWorkspace.shared.open(url)
                 }
             },
+            openOptions: { optionsWindow.show() },
             terminate: { NSApplication.shared.terminate(nil) }
         )
     }

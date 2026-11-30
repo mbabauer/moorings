@@ -12,6 +12,21 @@ Moorings detects which displays are connected, matches the setup against your sa
 - Accessibility permission (requested from the menu)
 - Distributed outside the Mac App Store (App Sandbox is incompatible with the Accessibility API)
 
+## Install
+
+Download the latest `Moorings-<version>.dmg` from [Releases](https://github.com/mbabauer/moorings/releases), open it, and drag Moorings to Applications.
+
+Release builds are not yet signed with an Apple Developer ID or notarized, so macOS blocks the first launch:
+
+- **macOS 15 or later:** open Moorings once, then go to System Settings › Privacy & Security, scroll down, and click **Open Anyway**.
+- **macOS 13–14:** right-click Moorings in Applications, choose **Open**, then **Open** again.
+
+Then choose **Open Accessibility Settings…** from the Moorings menu-bar icon and turn Moorings on.
+
+**After updating**, grant Accessibility again: in System Settings › Privacy & Security › Accessibility, remove Moorings with **–** and add it back. Until releases are Developer ID signed, each build has a different signature, and the old grant no longer applies even though its switch still shows on.
+
+Each release lists the DMG's SHA-256; check it with `shasum -a 256 Moorings-<version>.dmg`. The app is universal, so it runs natively on both Apple silicon and Intel Macs.
+
 ## Features
 
 Done:
@@ -35,7 +50,7 @@ Choose "Open Accessibility Settings…" from the menu and grant access. Choose "
 
 ### Privacy
 
-Moorings has no network code and needs no Screen Recording permission. Layouts are stored locally in `~/Library/Application Support/<bundle id>/profiles.json`. When an app has more than one window, the saved rule includes the locked window's title (as a pattern) to tell them apart, so window titles, such as document names, can end up in that file.
+Moorings has no network code and needs no Screen Recording permission. Layouts are stored locally in `~/Library/Application Support/com.moorings.app/profiles.json`. When an app has more than one window, the saved rule includes the locked window's title (as a pattern) to tell them apart, so window titles, such as document names, can end up in that file.
 
 ## Building
 
@@ -73,13 +88,33 @@ though the switch in System Settings still shows on. The command-line builds
 above use their own `.build/DerivedData` so they never overwrite the signed
 app Xcode builds.
 
-`com.moorings.app` is a placeholder bundle identifier — update the
-`bundleIdPrefix` / `PRODUCT_BUNDLE_IDENTIFIER` values in `project.yml` before
-distributing a build.
+### Continuous integration and releases
+
+Every pull request and every push to `main` runs [CI](.github/workflows/ci.yml):
+the SwiftFormat and SwiftLint checks, an unsigned build with the unit tests, a
+packaged DMG (downloadable from the run's artifacts), and a
+[gitleaks](https://github.com/gitleaks/gitleaks) secret scan of the full history.
+The tool versions CI uses are pinned in
+[`scripts/ci/install-tools.sh`](scripts/ci/install-tools.sh).
+
+To publish a release, a maintainer pushes a `vX.Y.Z` tag on a commit on `main`.
+The [release workflow](.github/workflows/release.yml) builds the universal,
+ad-hoc signed DMG with
+[`scripts/release/package.sh`](scripts/release/package.sh) and creates a draft
+GitHub Release. The maintainer reviews the draft and publishes it. The same
+script builds the DMG locally: `scripts/release/package.sh 0.1.0 1 dist`.
 
 ## Contributing
 
 Contributions are welcome. Please read [`AGENTS.md`](AGENTS.md) before opening a PR — it covers the project architecture, coding conventions, TDD workflow, and commit format.
+
+Enable the pre-commit secret scan once per clone (it needs `brew install gitleaks`):
+
+```bash
+git config core.hooksPath scripts/git-hooks
+```
+
+To report a security problem, see [`SECURITY.md`](SECURITY.md).
 
 ## License
 

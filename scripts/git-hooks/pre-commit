@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Blocks a commit whose staged changes contain something that looks like a
+# secret. CI scans every push too; this catches it before it enters history.
+# Enable once per clone:  git config core.hooksPath scripts/git-hooks
+set -euo pipefail
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so staged changes can't be scanned for secrets." >&2
+  echo "Install it with 'brew install gitleaks' and commit again." >&2
+  exit 1
+fi
+
+exec gitleaks git --pre-commit --staged --redact --no-banner .

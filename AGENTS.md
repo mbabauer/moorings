@@ -35,7 +35,15 @@ xcodebuild test -project Moorings.xcodeproj -scheme MooringsUITests \
 swiftformat .                # format (writes files)
 swiftformat --lint .         # check only
 swiftlint lint --strict
+
+# Universal, ad-hoc signed release DMG (what the release workflow runs)
+scripts/release/package.sh <X.Y.Z> <build-number> dist
+
+# Pre-commit secret scan (needs `brew install gitleaks`), once per clone
+git config core.hooksPath scripts/git-hooks
 ```
+
+CI (`.github/workflows/ci.yml`) runs the linters, the unit tests, the DMG packaging and a gitleaks scan on every pull request, with tool versions pinned in `scripts/ci/install-tools.sh`. Pushing a `vX.Y.Z` tag on `main` runs `.github/workflows/release.yml`, which creates a draft GitHub Release.
 
 ## Issue tracking
 
@@ -76,7 +84,9 @@ If one is committed: rotate it first, then remove it from history (`git filter-r
 - No Screen Recording permission; read titles with `kAXTitleAttribute`, not `kCGWindowName`.
 
 ### Distribution
-- Hardened Runtime on; Developer ID Application signing; notarize with `notarytool`; staple before distributing.
+- Hardened Runtime on. Release builds are universal (arm64 + x86_64) DMGs.
+- Until there is a Developer ID certificate, releases are ad-hoc signed and not notarized, so users re-grant Accessibility after each update. Once there is one: Developer ID Application signing, notarize with `notarytool`, staple before distributing.
+- The bundle identifier `com.moorings.app` is fixed; changing it resets users' Accessibility grant, preferences and saved layouts.
 - Notarization credentials go in the keychain (`xcrun notarytool store-credentials <profile>`) and are used with `--keychain-profile <profile>`; never pass `--password`, and never keep an API key file (`AuthKey_*.p8`) in the repository.
 
 ## Coding conventions

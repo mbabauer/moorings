@@ -35,7 +35,7 @@ Done:
 - Setup mode: a border and lock badge on every visible window; entering setup puts locked windows back in their saved spots, and leaving it saves each locked window's display, position and size to the profile for the current display configuration
 - Restore: saved window positions are reapplied when the display configuration changes, at launch (can be turned off in Options), and on demand
 - Menu-bar actions: Accessibility status and grant, Enter/Exit Setup Mode, Restore Windows Now, Options, Quit
-- Options window (menu-bar "Options…", ⌘,): Restore windows when Moorings starts
+- Options window (menu-bar "Options…", ⌘,): Start Moorings when you log in (off by default), Restore windows when Moorings starts (on by default)
 
 Planned:
 

@@ -16,7 +16,7 @@ enum AppComposition {
         let displayReader = CGDisplayConfigurationReader()
         let boundsReader = CGDisplayBoundsReader()
         let enumerator = makeEnumerator(permissionMonitor: permissionMonitor)
-        let optionsWindow = OptionsWindowController()
+        let optionsWindow = OptionsWindowController(loginItem: SystemLoginItem())
         let session = SetupSession(
             store: store,
             displayReader: displayReader,

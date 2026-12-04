@@ -172,23 +172,6 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertEqual(prefs.pollingFrequencyHz, testFrequency)
     }
 
-    // MARK: - LaunchAtLoginEnabled Tests
-
-    func test_launchAtLoginEnabled_defaultFalse() {
-        var prefs = AppPreferences(defaults: testDefaults)
-        XCTAssertFalse(prefs.launchAtLoginEnabled)
-    }
-
-    func test_launchAtLoginEnabled_getSetRoundTrip() {
-        var prefs = AppPreferences(defaults: testDefaults)
-
-        prefs.launchAtLoginEnabled = true
-        XCTAssertTrue(prefs.launchAtLoginEnabled)
-
-        prefs.launchAtLoginEnabled = false
-        XCTAssertFalse(prefs.launchAtLoginEnabled)
-    }
-
     // MARK: - RestoreOnLaunchEnabled Tests
 
     func test_restoreOnLaunchEnabled_defaultTrue() {
@@ -240,7 +223,7 @@ final class AppPreferencesTests: XCTestCase {
         prefs.overlayColorHexStateC = "#CCCCCC"
         prefs.pollingEnabled = false
         prefs.pollingFrequencyHz = 15.5
-        prefs.launchAtLoginEnabled = true
+        prefs.restoreOnLaunchEnabled = false
         prefs.onboardingComplete = true
 
         XCTAssertEqual(prefs.activeProfileID, testUUID)
@@ -249,7 +232,7 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertEqual(prefs.overlayColorHexStateC, "#CCCCCC")
         XCTAssertFalse(prefs.pollingEnabled)
         XCTAssertEqual(prefs.pollingFrequencyHz, 15.5)
-        XCTAssertTrue(prefs.launchAtLoginEnabled)
+        XCTAssertFalse(prefs.restoreOnLaunchEnabled)
         XCTAssertTrue(prefs.onboardingComplete)
     }
 
@@ -260,7 +243,7 @@ final class AppPreferencesTests: XCTestCase {
         prefs1.activeProfileID = testUUID
         prefs1.overlayColorHexStateA = "#FEDCBA"
         prefs1.pollingEnabled = false
-        prefs1.launchAtLoginEnabled = true
+        prefs1.restoreOnLaunchEnabled = false
 
         // Create a new instance with the same defaults
         let prefs2 = AppPreferences(defaults: testDefaults)
@@ -268,7 +251,7 @@ final class AppPreferencesTests: XCTestCase {
         XCTAssertEqual(prefs2.activeProfileID, testUUID)
         XCTAssertEqual(prefs2.overlayColorHexStateA, "#FEDCBA")
         XCTAssertFalse(prefs2.pollingEnabled)
-        XCTAssertTrue(prefs2.launchAtLoginEnabled)
+        XCTAssertFalse(prefs2.restoreOnLaunchEnabled)
     }
 
     // MARK: - Default Constants Tests

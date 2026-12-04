@@ -17,7 +17,6 @@ enum AppPreferenceKey {
     static let overlayColorHexStateC = "overlayColorHexStateC"
     static let pollingEnabled = "pollingEnabled"
     static let pollingFrequencyHz = "pollingFrequencyHz"
-    static let launchAtLoginEnabled = "launchAtLoginEnabled"
     static let restoreOnLaunchEnabled = "restoreOnLaunchEnabled"
     static let onboardingComplete = "onboardingComplete"
 }
@@ -72,11 +71,6 @@ struct AppPreferences {
             return stored > 0 ? stored : Self.defaultPollingFrequencyHz
         }
         set { defaults.set(newValue, forKey: AppPreferenceKey.pollingFrequencyHz) }
-    }
-
-    var launchAtLoginEnabled: Bool {
-        get { defaults.object(forKey: AppPreferenceKey.launchAtLoginEnabled) as? Bool ?? false }
-        set { defaults.set(newValue, forKey: AppPreferenceKey.launchAtLoginEnabled) }
     }
 
     /// Whether Moorings restores the saved layout when it starts. Defaults to

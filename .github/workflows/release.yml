@@ -1,0 +1,54 @@
+name: Release
+
+# Pushing a vX.Y.Z tag on main builds the DMG and creates a draft GitHub
+# Release. A maintainer reviews the draft and publishes it by hand.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  release:
+    name: Build and draft release
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # needed to check that the tag is on main
+          persist-credentials: false
+
+      - name: Check the tag
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tags must look like v1.2.3, got $TAG"
+            exit 1
+          fi
+          # Releases come only from reviewed code.
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$TAG does not point at a commit on main"
+            exit 1
+          fi
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Install pinned tools
+        run: scripts/ci/install-tools.sh "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+
+      - name: Build and package
+        run: scripts/release/package.sh "$VERSION" "$GITHUB_RUN_NUMBER" dist
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed "s/__VERSION__/$VERSION/g" scripts/release/release-notes.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" dist/* --draft --verify-tag \
+            --title "Moorings $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

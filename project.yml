@@ -3,9 +3,8 @@ name: Moorings
 # XcodeGen spec — source of truth for Moorings.xcodeproj (generated, not
 # committed; see .gitignore). Run `xcodegen generate` after any change here.
 #
-# NOTE: `com.moorings.app` is a placeholder bundle id prefix. Replace with
-# the real reverse-DNS identifier once one is registered, then re-run
-# `xcodegen generate`.
+# `com.moorings.app` is the shipped bundle identifier. Changing it resets every
+# user's Accessibility grant, preferences and saved-layout folder.
 
 options:
   bundleIdPrefix: com.moorings
